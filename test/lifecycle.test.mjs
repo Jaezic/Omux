@@ -735,12 +735,12 @@ test('renaming a group in Orca renames its tmux session', async () => {
 })
 
 
-test('agent tabs read "<idle age> · <task>", without agent name or state glyph', async () => {
+test('agent tabs read their task, without time, agent name or state glyph', async () => {
   assert.deepEqual(orca.terminals.map((t) => t.title).filter((t) => !/^\d /.test(t)).sort(), ['a', 'b'])
+  const before = orca.calls.filter((m) => m === 'terminal.rename').length
   mock.timers.tick(3 * 60_000)
   await engine.tick()
-  const renames = orca.calls.filter((m) => m === 'terminal.rename').length
-  assert.ok(renames > 0, 'titles follow the idle age')
+  assert.equal(orca.calls.filter((m) => m === 'terminal.rename').length, before, 'time passing renames nothing')
 })
 
 // --- card metadata from Orca integrations ---------------------------------------------------
