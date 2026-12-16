@@ -220,3 +220,13 @@ test('peek reads the focus file a tmux hook wrote, once the host is known', asyn
   orca.files.set('.orca-tmux/remote/focus', 'orca-p3 %7\n')
   assert.equal(await relay.peek('h', 'focus'), 'orca-p3 %7\n')
 })
+
+test('the relay workspace is archived and parked in the nested repos lane, also one found from before', async () => {
+  const orca = fakeOrca()
+  const state = {}
+  await createRelay({ rpc: orca.rpc, state, parkLane: async () => 'repos' }).exec('h', 'tmux -V')
+  assert.deepEqual([orca.workspaces[0].isArchived, orca.workspaces[0].workspaceStatus], [true, 'repos'])
+  orca.workspaces[0].workspaceStatus = 'in-progress' // Orca or a person moved it
+  await createRelay({ rpc: orca.rpc, state, parkLane: async () => 'repos' }).exec('h', 'tmux -V')
+  assert.equal(orca.workspaces[0].workspaceStatus, 'repos')
+})
