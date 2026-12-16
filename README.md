@@ -26,12 +26,13 @@ Mirror tmux into Orca's sidebar instead of using Orca worktrees.
   agent hooks produce), so Orca's send-to-agent picker, permission alerts, activity feed and agent
   dashboard see tmux agents too. `statusBridge: false` turns it off.
 - **Waiting for approval**: the agent row shows what the agent asks to run (e.g.
-  `claude - action required · npm publish · …`). Click it and answer in the tab (1 / Esc).
+  `claude · npm publish · … - action required`; Orca reads only a trailing status word). Click it
+  and answer in the tab (1 / Esc).
 - **Renaming a window's workspace** in Orca renames the tmux window (folder cards; the index
   prefix stays). Renaming in tmux updates the workspace.
 - **Names**: a window tmux names after its command (claude shows up as its version, `2.1.311`)
-  is named after its agent's task in Orca (`6 Tag the release`); agent tabs read
-  `3m · <task>`: time in its current state, idle or working (Orca already shows the agent icon and status). Names you give windows stay.
+  is named after its agent's task in Orca (`6 Tag the release`); agent tabs read just the task
+  (Orca already shows the agent icon, status and time in that state). Names you give windows stay.
 - **Renaming a session** in tmux renames its group; renaming the group in Orca (with or without
   the `<host> · ` prefix) renames the session.
 - **"+" in a card** opens a new tmux window in the card's folder at once, with a card of its own

@@ -6,24 +6,13 @@ import { join } from 'node:path'
 
 process.env.ORCA_TMUX_HOME = mkdtempSync(join(tmpdir(), 'omux-test-'))
 const { attachCommand } = await import('../lib/attach-command.mjs')
-const { agentStatusPayload, agentTask, branchIssue, cardName, hostMark, idleAge, orcaTitle, stateAge, windowTitle } = await import('../lib/sync.mjs')
-
-test('idleAge buckets idle time and stays empty otherwise', () => {
-  const now = Date.now()
-  const idle = (minutes) => ({ state: 'idle', since: now - minutes * 60_000 })
-  assert.equal(idleAge(idle(0), now), '')
-  assert.equal(idleAge(idle(3), now), '3m')
-  assert.equal(idleAge(idle(17), now), '15m')
-  assert.equal(idleAge(idle(61), now), '1h')
-  assert.equal(idleAge(idle(3000), now), '2d')
-  assert.equal(idleAge({ state: 'working', since: now - 3_600_000 }, now), '')
-})
+const { agentStatusPayload, agentTask, branchIssue, cardName, hostMark, orcaTitle, windowTitle } = await import('../lib/sync.mjs')
 
 test('orcaTitle uses the markers Orca reads as working / idle / waiting', () => {
   assert.match(orcaTitle({ agent: 'claude', state: 'working', title: '✳ fix bug' }), /^⠋ claude · fix bug$/)
-  assert.match(orcaTitle({ agent: 'claude', state: 'idle', title: '✳ fix bug' }), /^✳ claude · fix bug/)
-  assert.match(orcaTitle({ agent: 'codex', state: 'waiting', title: 'deploy' }), /^codex - action required · deploy$/)
-  assert.equal(orcaTitle({ agent: 'claude', state: 'waiting', title: '✳ fix', ask: 'npm publish' }), 'claude - action required · npm publish · fix')
+  assert.equal(orcaTitle({ agent: 'claude', state: 'idle', title: '✳ fix bug', since: 1 }), '✳ claude · fix bug', 'no idle time in the title')
+  assert.equal(orcaTitle({ agent: 'codex', state: 'waiting', title: 'deploy' }), 'codex · deploy - action required')
+  assert.equal(orcaTitle({ agent: 'claude', state: 'waiting', title: '✳ fix', ask: 'npm publish' }), 'claude · npm publish · fix - action required', 'Orca reads only a trailing status word')
   assert.doesNotMatch(orcaTitle({ agent: 'codex', state: 'idle', title: 'x' }), /^✳/, 'only claude idle uses ✳')
 })
 
@@ -77,14 +66,6 @@ test('agentStatusPayload carries the task for Orca notifications and the dashboa
   assert.equal(done.prompt, 'Tag the release')
   assert.equal(done.lastAssistantMessage, 'Tag the release', 'the notification body')
   assert.equal(agentStatusPayload({ agent: 'claude', state: 'working', since: 5, title: '✳ Claude Code' }).prompt, undefined)
-})
-
-test('stateAge counts working and waiting time too; idleAge only idle time', () => {
-  const now = Date.now()
-  const working = { state: 'working', since: now - 12 * 60_000 }
-  assert.equal(stateAge(working, now), '10m')
-  assert.equal(idleAge(working, now), '')
-  assert.equal(stateAge({ state: 'waiting', since: now - 2 * 60_000 }, now), '2m')
 })
 
 test('SSH hosts get a colored dot on their cards; local stays plain', () => {
