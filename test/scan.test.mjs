@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { STATE_AWK, classifyCommand, findOrcaAgentArgs, livePath, parseDoneStamp, parseScan, resumeArgs } from '../lib/scan.mjs'
+import { SPIN_SCRIPT, STATE_AWK, classifyCommand, findOrcaAgentArgs, livePath, parseDoneStamp, parseScan, resumeArgs } from '../lib/scan.mjs'
 
 const SEP = '|#|'
 const pane = (session, windowId, index, name, paneId, paneIndex, active, pid, path, title, auto = '0') =>
@@ -166,4 +166,30 @@ test('a pane whose folder was removed counts as in the parent folder', () => {
   assert.equal(livePath('/home/me/exps/rel1216 (deleted)'), '/home/me/exps')
   assert.equal(livePath('/tmp (deleted)'), '/')
   assert.equal(livePath('/home/me/api'), '/home/me/api')
+})
+
+test('SPIN_SCRIPT turns the spinner of working titles and leaves the others', async () => {
+  const { mkdtempSync, mkdirSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'omux-spin-'))
+  mkdirSync(join(dir, '.orca-tmux'))
+  const env = { ...process.env, TMUX_TMPDIR: dir, TMUX: '', HOME: dir }
+  const tmux = (...args) => execFileSync('tmux', ['-u', ...args], { env }).toString().trim()
+  try {
+    tmux('new-session', '-d', '-s', 's', 'sleep 30')
+    tmux('split-window', '-d', '-t', 's', 'sleep 30')
+    const [a, b] = tmux('list-panes', '-t', 's', '-F', '#{pane_id}').split('\n')
+    tmux('set', '-p', '-t', a, '@orca_title', '⠋ claude · fix, then test')
+    tmux('set', '-p', '-t', b, '@orca_title', '✳ claude · idle')
+    const title = (p) => tmux('show', '-pv', '-t', p, '@orca_title')
+    execFileSync('sh', ['-c', SPIN_SCRIPT], { env })
+    assert.equal(title(a), '⠙ claude · fix, then test')
+    execFileSync('sh', ['-c', SPIN_SCRIPT], { env })
+    assert.equal(title(a), '⠋ claude · fix, then test')
+    assert.equal(title(b), '✳ claude · idle')
+  } finally {
+    try { tmux('kill-server') } catch {}
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

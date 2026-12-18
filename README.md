@@ -15,7 +15,9 @@ Mirror tmux into Orca's sidebar instead of using Orca worktrees.
 - **Status**: the pane bottom is read for claude/codex (`… (12s` / `esc to interrupt` = working,
   as is claude's `Waiting for N background agents to finish` while subagents still run;
   approval prompts = waiting) and published as the tab title via tmux `set-titles`, so Orca's own
-  working/waiting/done indicators apply. Completion also posts a notification.
+  working/waiting/done indicators apply. A working title's spinner is turned every second (on SSH
+  hosts by the relay helper): Orca clears a working title that stays still while output flows.
+  Completion also posts a notification.
 - **"+" in a window's workspace** opens a new tmux window in that session and folder (Claude or
   Codex picked from the "+" menu starts in that window instead of an Orca terminal); a new
   workspace added to a session's group becomes a new tmux window there too, named after the
