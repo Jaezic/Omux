@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { STATE_AWK, classifyCommand, findOrcaAgentArgs, parseDoneStamp, parseScan, resumeArgs } from '../lib/scan.mjs'
+import { STATE_AWK, classifyCommand, findOrcaAgentArgs, livePath, parseDoneStamp, parseScan, resumeArgs } from '../lib/scan.mjs'
 
 const SEP = '|#|'
 const pane = (session, windowId, index, name, paneId, paneIndex, active, pid, path, title, auto = '0') =>
@@ -158,4 +158,10 @@ test('STATE_AWK reads the last answer, not tool calls; for claude the one before
   assert.match(run(claude), /^%1 @msg Listed the files\. Two of them are new\.$/m)
   const codex = ['• Ran npm test', '• All 12 tests pass.', '• Called linear.get_issue', '› next']
   assert.match(run(codex), /^%1 @msg All 12 tests pass\.$/m)
+})
+
+test('a pane whose folder was removed counts as in the parent folder', () => {
+  assert.equal(livePath('/home/me/exps/rel1216 (deleted)'), '/home/me/exps')
+  assert.equal(livePath('/tmp (deleted)'), '/')
+  assert.equal(livePath('/home/me/api'), '/home/me/api')
 })
