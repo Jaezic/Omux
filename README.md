@@ -13,6 +13,7 @@ Mirror tmux into Orca's sidebar instead of using Orca worktrees.
 - **Tabs**: one tab per window, attached through a grouped "view" session (`orca-w<id>`) pinned to
   that window. Splits, keys and new panes are plain tmux.
 - **Status**: the pane bottom is read for claude/codex (`… (12s` / `esc to interrupt` = working,
+  as is claude's `Waiting for N background agents to finish` while subagents still run;
   approval prompts = waiting) and published as the tab title via tmux `set-titles`, so Orca's own
   working/waiting/done indicators apply. Completion also posts a notification.
 - **"+" in a window's workspace** opens a new tmux window in that session and folder (Claude or

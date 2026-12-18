@@ -112,6 +112,8 @@ test('STATE_AWK reads state, request and done stamp from agent screens', () => {
   const codex = ['  Would you like to run the following command?', '  Reason: needs write access', '  $ touch /tmp/b.txt', '› 1. Yes, proceed (y)']
   const edit = [' Edit file', ' Do you want to make this edit to app.ts?', ' ❯ 1. Yes']
   const working = ['✻ Cooked for 5s · done 1:51 PM', '❯ next', '✶ Thinking… (3s · esc to interrupt)']
+  const subagents = ['  텍스처는 그대로입니다.', '✻ Waiting for 1 background agent to finish', '❯ ', '  ● main', '  ◯ general-purpose  Tailing logs   1h 7m 1s']
+  assert.deepEqual(run(['%5', subagents]), ['%5 working'], 'background subagents keep the card working')
   assert.deepEqual(run(['%1', claude], ['%2', codex], ['%3', edit], ['%4', working]), [
     '%1 waiting',
     '%1 @ask touch /tmp/a.txt',
