@@ -582,6 +582,20 @@ test('a plain "+" opens a new window with its own card and focused tab at once, 
 })
 
 
+test('the default shell Orca opens in the card a "+" made is closed, not taken for another "+"', async () => {
+  plusTab(undefined)
+  await engine.tick()
+  const card = orca.workspaces.at(-1)
+  tmux.windows.push({ id: '@99', index: 3, name: 'zsh', path: '/tmp', panes: [{ id: '%99', index: 1, agent: null, state: null, title: 'zsh' }] })
+  orca.terminals.push({ handle: 'default-shell', worktreeId: `folder:${card.id}`, title: '~/tmp' })
+  for (let i = 0; i < 3; i++) {
+    mock.timers.tick(1_600)
+    await engine.tick()
+  }
+  assert.equal(tmux.commands.filter((c) => c.includes('new-window')).length, 1, 'one window for one "+"')
+  assert.ok(!orca.terminals.some((t) => t.handle === 'default-shell'), 'the default shell is closed')
+})
+
 test('Claude or Codex picked in the "+" menu runs in the new tmux window, not in the Orca tab', async () => {
   plusTab(['  Update available · 0.163.0 → 0.164.0', '  Release notes: https://github.com/openai/codex/releases/latest'])
   await settle()
