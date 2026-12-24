@@ -339,7 +339,7 @@ test('a window inside a git repo gets the repo as a git card in its session grou
   assert.deepEqual(orca.workspaces.map((f) => f.name), ['3 notes'], 'non-git window keeps a folder workspace')
   const onRepo = orca.terminals.filter((t) => t.worktreeId === `${orca.repos[0].id}::/src/app`)
   assert.equal(onRepo.length, 2, 'both windows\' agent tabs live on the shared card')
-  assert.equal(orca.meta.get(`${orca.repos[0].id}::/src/app`).displayName, 'app', 'a shared card shows the repo name')
+  assert.equal(orca.meta.get(`${orca.repos[0].id}::/src/app`).displayName, '1 api', 'a shared card is named after its first window')
 })
 
 test('tabs of two windows on one git card are never mistaken for "+" tabs', async () => {
