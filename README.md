@@ -6,7 +6,7 @@ Mirror tmux into Orca's sidebar instead of using Orca worktrees.
   gets a card in it, like opening its folder in VS Code:
   - folder inside a **git repo** → the repo as an Orca git project (Source Control, diff, branches,
     and "Recent" sort work). Windows in the same repo share that card; a card with one window is
-    named after it, a shared one after the repo.
+    named after it, a shared one after its first window.
   - otherwise → a folder workspace named after the window (`3 api`), pointing at its folder.
   `cd` moves the window to the matching card; tabs follow. Remote hosts use the orcad server Orca
   runs on them, so their cards and tabs live on the remote machine like Orca's own.
