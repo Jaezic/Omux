@@ -340,6 +340,10 @@ test('a window inside a git repo gets the repo as a git card in its session grou
   const onRepo = orca.terminals.filter((t) => t.worktreeId === `${orca.repos[0].id}::/src/app`)
   assert.equal(onRepo.length, 2, 'both windows\' agent tabs live on the shared card')
   assert.equal(orca.meta.get(`${orca.repos[0].id}::/src/app`).displayName, '1 api', 'a shared card is named after its first window')
+  tmux.windows[0].autoName = true
+  tmux.windows[0].name = 'zsh'
+  await engine.tick()
+  assert.equal(orca.meta.get(`${orca.repos[0].id}::/src/app`).displayName, '2 web', 'a window someone named comes before a shell')
 })
 
 test('tabs of two windows on one git card are never mistaken for "+" tabs', async () => {
